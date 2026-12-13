@@ -50,6 +50,10 @@
     "type": "git",
     "url": "https://github.com/hideokamoto/next-google-ads.git"
   },
+  "bugs": {
+    "url": "https://github.com/hideokamoto/next-google-ads/issues"
+  },
+  "homepage": "https://github.com/hideokamoto/next-google-ads#readme",
   "keywords": [
     "nextjs",
     "next",
