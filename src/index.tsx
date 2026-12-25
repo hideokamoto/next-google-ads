@@ -18,9 +18,12 @@ export type ConsentModeV2 = {
 // Auto Ads configuration (2024 feature)
 export type AutoAdsConfig = {
   enableAutoAds?: boolean;
+  /** No effect. Set page exclusions in your AdSense account. */
   pageExclusions?: string[];
+  /** No effect. Set the ad load in your AdSense account. */
   adDensity?: 'low' | 'medium' | 'high';
-  enableAdIntents?: boolean; // New 2024 format
+  /** No effect. Turn ad intents on in your AdSense account. */
+  enableAdIntents?: boolean;
 };
 
 // Anchor positioning (2024 feature)
@@ -92,7 +95,9 @@ export type MultiplexAdProps = {
 export type AnchorAdProps = {
   client: string;
   slot: string;
+  /** Not documented by AdSense. Set the position in your AdSense account. */
   position?: AnchorPosition;
+  /** Not documented by AdSense. */
   collapsible?: boolean;
   /**
    * Request non-personalized ads. AdSense applies this to the whole page, not
