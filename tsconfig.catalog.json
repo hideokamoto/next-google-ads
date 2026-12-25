@@ -1,0 +1,5 @@
+{
+  // Separate from tsconfig.json, which decides the type declarations in dist/.
+  "extends": "./tsconfig.json",
+  "include": ["stories", ".soroe", "__mocks__", "soroe.config.ts"]
+}

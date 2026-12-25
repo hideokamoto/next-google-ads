@@ -33,7 +33,10 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.catalog.json",
+    "catalog": "soroe dev",
+    "catalog:build": "soroe build",
+    "catalog:test": "soroe test",
     "prepare": "npm run build",
     "release": "np"
   },
@@ -70,6 +73,7 @@
   ],
   "devDependencies": {
     "@biomejs/biome": "^2.3.5",
+    "@soroe/soroe": "0.0.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.1.1",

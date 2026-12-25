@@ -23,6 +23,13 @@ Because the library using `next/script` feature.
 npm install next-google-ads
 ```
 
+## Component catalog
+
+See every component, its props and the markup it renders in the
+[component catalog](https://hideokamoto.github.io/next-google-ads/). To run it
+locally, use `pnpm run catalog`. It is built with
+[Soroe](https://github.com/aozame-io/soroe) from the files in `stories/`.
+
 ## 📚 Usage Examples
 
 ### Basic Display Ad
