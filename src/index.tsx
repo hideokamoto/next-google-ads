@@ -1,5 +1,11 @@
 import Script from 'next/script';
-import type { CSSProperties, FC } from 'react';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type FC,
+  useEffect,
+  useRef,
+} from 'react';
 
 interface WindowWithAdsbygoogle extends Window {
   adsbygoogle?: Array<Record<string, unknown>>;
@@ -135,6 +141,25 @@ const NonPersonalizedAdsFlag: FC = () => (
   />
 );
 
+// AdSense fills one slot per push, so each slot asks for its own ad. A push made
+// before the ad script loads waits in the array.
+const AdSlot: FC<ComponentProps<'ins'>> = props => {
+  // Strict Mode runs effects twice, and AdSense rejects a push without an empty slot.
+  const requested = useRef(false);
+
+  useEffect(() => {
+    if (requested.current) return;
+    requested.current = true;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (err) {
+      console.error('AdSense error:', err);
+    }
+  }, []);
+
+  return <ins {...props} />;
+};
+
 export const GoogleAdsenseWidget: FC<GoogleAdsenseProps> = ({
   className = '',
   style = {
@@ -155,7 +180,7 @@ export const GoogleAdsenseWidget: FC<GoogleAdsenseProps> = ({
   return (
     <>
       {npaMode && <NonPersonalizedAdsFlag />}
-      <ins
+      <AdSlot
         className={`${className} adsbygoogle`}
         style={style}
         data-ad-client={client}
@@ -166,7 +191,7 @@ export const GoogleAdsenseWidget: FC<GoogleAdsenseProps> = ({
         data-full-width-responsive={responsive}
         data-adtest={adTest}
         data-ad-channel={adChannel}
-      ></ins>
+      />
     </>
   );
 };
@@ -182,14 +207,14 @@ export const InArticleAd: FC<InArticleAdProps> = ({
   return (
     <>
       {npaMode && <NonPersonalizedAdsFlag />}
-      <ins
+      <AdSlot
         className={`${className} adsbygoogle`}
         style={style}
         data-ad-client={client}
         data-ad-slot={slot}
         data-ad-format="fluid"
         data-ad-layout="in-article"
-      ></ins>
+      />
     </>
   );
 };
@@ -206,7 +231,7 @@ export const InFeedAd: FC<InFeedAdProps> = ({
   return (
     <>
       {npaMode && <NonPersonalizedAdsFlag />}
-      <ins
+      <AdSlot
         className={`${className} adsbygoogle`}
         style={style}
         data-ad-client={client}
@@ -214,7 +239,7 @@ export const InFeedAd: FC<InFeedAdProps> = ({
         data-ad-format="fluid"
         data-ad-layout="in-feed"
         data-ad-layout-key={layoutKey}
-      ></ins>
+      />
     </>
   );
 };
@@ -231,13 +256,13 @@ export const MultiplexAd: FC<MultiplexAdProps> = ({
   return (
     <>
       {npaMode && <NonPersonalizedAdsFlag />}
-      <ins
+      <AdSlot
         className={`${className} adsbygoogle`}
         style={style}
         data-ad-client={client}
         data-ad-slot={slot}
         data-ad-format={format}
-      ></ins>
+      />
     </>
   );
 };
@@ -253,7 +278,7 @@ export const AnchorAd: FC<AnchorAdProps> = ({
   return (
     <>
       {npaMode && <NonPersonalizedAdsFlag />}
-      <ins
+      <AdSlot
         className="adsbygoogle"
         style={{ display: 'block' }}
         data-ad-client={client}
@@ -261,7 +286,7 @@ export const AnchorAd: FC<AnchorAdProps> = ({
         data-ad-format="anchor"
         data-anchor-position={position}
         data-collapsible={collapsible ? 'true' : 'false'}
-      ></ins>
+      />
     </>
   );
 };
@@ -316,13 +341,6 @@ export const NextGoogleAdsenseScript: FC<
         data-ad-client={client}
         strategy="afterInteractive"
         crossOrigin={crossOrigin ? 'anonymous' : undefined}
-        onLoad={() => {
-          try {
-            (window.adsbygoogle = window.adsbygoogle || []).push({});
-          } catch (err) {
-            console.error('AdSense error:', err);
-          }
-        }}
       />
     </>
   );

@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   AnchorAd,
@@ -555,24 +555,17 @@ describe('NextGoogleAdsenseScript', () => {
     });
   });
 
-  it('pushes empty object to window.adsbygoogle on load', async () => {
-    // Reset before test to ensure clean state
+  it('leaves the ad requests to the ad slots', async () => {
     window.adsbygoogle = [];
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
       root.render(<NextGoogleAdsenseScript client="ca-pub-123" />);
     });
-
-    // Wait for onLoad to be called
+    // The mock calls onLoad after a timeout.
     await new Promise(resolve => setTimeout(resolve, 10));
 
-    // Check that exactly one item was added
-    const initialLength = window.adsbygoogle?.length ?? 0;
-    expect(initialLength).toBeGreaterThanOrEqual(1);
-    // Check the last item (in case previous tests added items)
-    const lastItem = window.adsbygoogle?.[window.adsbygoogle.length - 1];
-    expect(lastItem).toEqual({});
+    expect(window.adsbygoogle).toEqual([]);
 
     act(() => {
       root.unmount();
@@ -682,5 +675,91 @@ describe('GoogleAdsense', () => {
     act(() => {
       root.unmount();
     });
+  });
+});
+
+// AdSense fills one slot per push.
+describe('ad requests', () => {
+  const ad = { client: 'ca-pub-123', slot: '123456' };
+  const slots = {
+    GoogleAdsense: <GoogleAdsense {...ad} />,
+    GoogleAdsenseWidget: <GoogleAdsenseWidget {...ad} />,
+    InArticleAd: <InArticleAd {...ad} />,
+    InFeedAd: <InFeedAd {...ad} layoutKey="-fb+5w" />,
+    MultiplexAd: <MultiplexAd {...ad} />,
+    AnchorAd: <AnchorAd {...ad} />,
+  };
+  let root: ReturnType<typeof createRoot>;
+
+  beforeEach(() => {
+    window.adsbygoogle = [];
+    root = createRoot(document.createElement('div'));
+  });
+
+  afterEach(async () => {
+    act(() => {
+      root.unmount();
+    });
+    // The mock calls onLoad after a timeout.
+    await new Promise(resolve => setTimeout(resolve, 10));
+    window.adsbygoogle = [];
+  });
+
+  it.each(Object.entries(slots))('%s requests one ad', async (_, element) => {
+    act(() => {
+      root.render(element);
+    });
+    await new Promise(resolve => setTimeout(resolve, 10));
+
+    expect(window.adsbygoogle).toEqual([{}]);
+  });
+
+  it('requests one ad for each slot on the page', () => {
+    act(() => {
+      root.render(
+        Object.entries(slots).map(([name, el]) => <div key={name}>{el}</div>)
+      );
+    });
+
+    expect(window.adsbygoogle).toHaveLength(6);
+  });
+
+  it('requests an ad only for the new slot when one is added', () => {
+    act(() => {
+      root.render([<InArticleAd key="a" {...ad} />]);
+    });
+    act(() => {
+      root.render([
+        <InArticleAd key="a" {...ad} />,
+        <InArticleAd key="b" {...ad} />,
+      ]);
+    });
+
+    expect(window.adsbygoogle).toHaveLength(2);
+  });
+
+  it('requests one ad when Strict Mode runs effects twice', () => {
+    act(() => {
+      root.render(<StrictMode>{slots.InArticleAd}</StrictMode>);
+    });
+
+    expect(window.adsbygoogle).toEqual([{}]);
+  });
+
+  it('logs an error from AdSense instead of breaking the page', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('No slot size for availableWidth=0');
+    window.adsbygoogle = {
+      push: () => {
+        throw error;
+      },
+    } as unknown as typeof window.adsbygoogle;
+
+    act(() => {
+      root.render(slots.InArticleAd);
+    });
+
+    expect(log).toHaveBeenCalledWith('AdSense error:', error);
+    log.mockRestore();
   });
 });

@@ -232,6 +232,15 @@ export const TestAd = () => {
 }
 ```
 
+## Several ads on one page
+
+Load the ad script once and place as many ad components as you need. Each one
+requests its own ad when it mounts, also after a client-side navigation, so do not
+call `adsbygoogle.push()` for them yourself.
+
+An `<ins class="adsbygoogle">` that you write by hand needs its own `push()`:
+`NextGoogleAdsenseScript` only loads the script.
+
 ## Load ad.js manually
 
 ```tsx
