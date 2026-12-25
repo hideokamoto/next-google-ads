@@ -36,7 +36,10 @@ export type GoogleAdsenseProps = {
   format?: 'auto' | 'fluid' | 'rectangle' | 'vertical' | 'horizontal';
   responsive?: string;
   path?: string;
-  // Non-personalized ads mode (privacy-focused)
+  /**
+   * Request non-personalized ads. AdSense applies this to the whole page, not
+   * to one unit, so set it where the ad script is loaded too.
+   */
   npaMode?: boolean;
   // Ad test mode
   adTest?: 'on' | 'off';
@@ -50,6 +53,10 @@ export type InArticleAdProps = {
   style?: CSSProperties;
   client: string;
   slot: string;
+  /**
+   * Request non-personalized ads. AdSense applies this to the whole page, not
+   * to one unit, so set it where the ad script is loaded too.
+   */
   npaMode?: boolean;
 };
 
@@ -60,6 +67,10 @@ export type InFeedAdProps = {
   client: string;
   slot: string;
   layoutKey: string;
+  /**
+   * Request non-personalized ads. AdSense applies this to the whole page, not
+   * to one unit, so set it where the ad script is loaded too.
+   */
   npaMode?: boolean;
 };
 
@@ -70,6 +81,10 @@ export type MultiplexAdProps = {
   client: string;
   slot: string;
   format?: 'autorelaxed';
+  /**
+   * Request non-personalized ads. AdSense applies this to the whole page, not
+   * to one unit, so set it where the ad script is loaded too.
+   */
   npaMode?: boolean;
 };
 
@@ -79,6 +94,10 @@ export type AnchorAdProps = {
   slot: string;
   position?: AnchorPosition;
   collapsible?: boolean;
+  /**
+   * Request non-personalized ads. AdSense applies this to the whole page, not
+   * to one unit, so set it where the ad script is loaded too.
+   */
   npaMode?: boolean;
 };
 
@@ -87,8 +106,27 @@ export type AutoAdsProps = {
   client: string;
   config?: AutoAdsConfig;
   consentMode?: ConsentModeV2;
+  /**
+   * Request non-personalized ads. AdSense applies this to the whole page, not
+   * to one unit, so set it where the ad script is loaded too.
+   */
   npaMode?: boolean;
 };
+
+// AdSense reads this flag from the page, not from an attribute, when it sends
+// an ad request: https://support.google.com/adsense/answer/9042142
+// next/script runs an inline script once per id, as soon as it mounts, so
+// rendering this before the ad script sets the flag in time.
+const NonPersonalizedAdsFlag: FC = () => (
+  <Script
+    id="google-adsense-npa"
+    strategy="afterInteractive"
+    dangerouslySetInnerHTML={{
+      __html:
+        '(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=1;',
+    }}
+  />
+);
 
 export const GoogleAdsenseWidget: FC<GoogleAdsenseProps> = ({
   className = '',
@@ -108,19 +146,21 @@ export const GoogleAdsenseWidget: FC<GoogleAdsenseProps> = ({
   adChannel,
 }) => {
   return (
-    <ins
-      className={`${className} adsbygoogle`}
-      style={style}
-      data-ad-client={client}
-      data-ad-slot={slot}
-      data-ad-layout={layout}
-      data-ad-layout-key={layoutKey}
-      data-ad-format={format}
-      data-full-width-responsive={responsive}
-      data-npa-mode={npaMode ? '1' : undefined}
-      data-adtest={adTest}
-      data-ad-channel={adChannel}
-    ></ins>
+    <>
+      {npaMode && <NonPersonalizedAdsFlag />}
+      <ins
+        className={`${className} adsbygoogle`}
+        style={style}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-layout={layout}
+        data-ad-layout-key={layoutKey}
+        data-ad-format={format}
+        data-full-width-responsive={responsive}
+        data-adtest={adTest}
+        data-ad-channel={adChannel}
+      ></ins>
+    </>
   );
 };
 
@@ -133,15 +173,17 @@ export const InArticleAd: FC<InArticleAdProps> = ({
   npaMode = false,
 }) => {
   return (
-    <ins
-      className={`${className} adsbygoogle`}
-      style={style}
-      data-ad-client={client}
-      data-ad-slot={slot}
-      data-ad-format="fluid"
-      data-ad-layout="in-article"
-      data-npa-mode={npaMode ? '1' : undefined}
-    ></ins>
+    <>
+      {npaMode && <NonPersonalizedAdsFlag />}
+      <ins
+        className={`${className} adsbygoogle`}
+        style={style}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format="fluid"
+        data-ad-layout="in-article"
+      ></ins>
+    </>
   );
 };
 
@@ -155,16 +197,18 @@ export const InFeedAd: FC<InFeedAdProps> = ({
   npaMode = false,
 }) => {
   return (
-    <ins
-      className={`${className} adsbygoogle`}
-      style={style}
-      data-ad-client={client}
-      data-ad-slot={slot}
-      data-ad-format="fluid"
-      data-ad-layout="in-feed"
-      data-ad-layout-key={layoutKey}
-      data-npa-mode={npaMode ? '1' : undefined}
-    ></ins>
+    <>
+      {npaMode && <NonPersonalizedAdsFlag />}
+      <ins
+        className={`${className} adsbygoogle`}
+        style={style}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format="fluid"
+        data-ad-layout="in-feed"
+        data-ad-layout-key={layoutKey}
+      ></ins>
+    </>
   );
 };
 
@@ -178,14 +222,16 @@ export const MultiplexAd: FC<MultiplexAdProps> = ({
   npaMode = false,
 }) => {
   return (
-    <ins
-      className={`${className} adsbygoogle`}
-      style={style}
-      data-ad-client={client}
-      data-ad-slot={slot}
-      data-ad-format={format}
-      data-npa-mode={npaMode ? '1' : undefined}
-    ></ins>
+    <>
+      {npaMode && <NonPersonalizedAdsFlag />}
+      <ins
+        className={`${className} adsbygoogle`}
+        style={style}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format={format}
+      ></ins>
+    </>
   );
 };
 
@@ -198,16 +244,18 @@ export const AnchorAd: FC<AnchorAdProps> = ({
   npaMode = false,
 }) => {
   return (
-    <ins
-      className="adsbygoogle"
-      style={{ display: 'block' }}
-      data-ad-client={client}
-      data-ad-slot={slot}
-      data-ad-format="anchor"
-      data-anchor-position={position}
-      data-collapsible={collapsible ? 'true' : 'false'}
-      data-npa-mode={npaMode ? '1' : undefined}
-    ></ins>
+    <>
+      {npaMode && <NonPersonalizedAdsFlag />}
+      <ins
+        className="adsbygoogle"
+        style={{ display: 'block' }}
+        data-ad-client={client}
+        data-ad-slot={slot}
+        data-ad-format="anchor"
+        data-anchor-position={position}
+        data-collapsible={collapsible ? 'true' : 'false'}
+      ></ins>
+    </>
   );
 };
 
@@ -235,13 +283,13 @@ export const AutoAdsScript: FC<AutoAdsProps> = ({
           }}
         />
       )}
+      {npaMode && <NonPersonalizedAdsFlag />}
       <Script
         id="google-adsense-auto"
         src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
         data-ad-client={client}
         crossOrigin="anonymous"
         strategy="afterInteractive"
-        data-npa-mode={npaMode ? '1' : undefined}
         onLoad={() => {
           if (typeof window !== 'undefined' && config?.enableAutoAds) {
             (window.adsbygoogle = window.adsbygoogle || []).push({
@@ -258,28 +306,29 @@ export const AutoAdsScript: FC<AutoAdsProps> = ({
 };
 
 export const NextGoogleAdsenseScript: FC<
-  Pick<GoogleAdsenseProps, 'client'> & {
-    npaMode?: boolean;
+  Pick<GoogleAdsenseProps, 'client' | 'npaMode'> & {
     crossOrigin?: boolean;
   }
 > = ({ client, npaMode = false, crossOrigin = true }) => {
   if (!client) return null;
   return (
-    <Script
-      id="google-adsense"
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
-      data-ad-client={client}
-      strategy="afterInteractive"
-      crossOrigin={crossOrigin ? 'anonymous' : undefined}
-      data-npa-mode={npaMode ? '1' : undefined}
-      onLoad={() => {
-        try {
-          (window.adsbygoogle = window.adsbygoogle || []).push({});
-        } catch (err) {
-          console.error('AdSense error:', err);
-        }
-      }}
-    />
+    <>
+      {npaMode && <NonPersonalizedAdsFlag />}
+      <Script
+        id="google-adsense"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
+        data-ad-client={client}
+        strategy="afterInteractive"
+        crossOrigin={crossOrigin ? 'anonymous' : undefined}
+        onLoad={() => {
+          try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          } catch (err) {
+            console.error('AdSense error:', err);
+          }
+        }}
+      />
+    </>
   );
 };
 

@@ -183,7 +183,12 @@ export const RelatedContent = () => {
 
 ### 🔐 Non-Personalized Ads (Privacy-Focused)
 
-For privacy-conscious users or GDPR compliance.
+For privacy-conscious users or GDPR compliance. `npaMode` sets
+[`requestNonPersonalizedAds`](https://support.google.com/adsense/answer/9042142),
+which AdSense applies to the whole page, not to one ad unit. Set it on the
+component that loads the ad script (`GoogleAdsense`, `NextGoogleAdsenseScript` or
+`AutoAdsScript`) so that it takes effect before the first ad request. To check it,
+look for `npa=1` in the ad request in your browser's developer tools.
 
 ```tsx
 import GoogleAdsense from 'next-google-ads'

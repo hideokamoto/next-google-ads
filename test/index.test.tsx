@@ -47,6 +47,17 @@ vi.mock('next/script', () => ({
   }),
 }));
 
+// AdSense reads this page-wide flag, not an attribute, so it has to be set
+// before the ad script runs: https://support.google.com/adsense/answer/9042142
+const findNpaScript = (root: Element) =>
+  root.querySelector('script[id="google-adsense-npa"]');
+
+const expectNpaRequested = (root: Element) => {
+  expect(findNpaScript(root)?.innerHTML).toContain(
+    'requestNonPersonalizedAds=1'
+  );
+};
+
 describe('GoogleAdsenseWidget', () => {
   it('renders with required props', () => {
     const div = document.createElement('div');
@@ -74,7 +85,7 @@ describe('GoogleAdsenseWidget', () => {
 
     const ins = div.querySelector('ins');
     expect(ins?.getAttribute('data-ad-format')).toBe('auto');
-    expect(ins?.getAttribute('data-npa-mode')).toBeNull();
+    expect(findNpaScript(div)).toBeNull();
     expect(ins?.getAttribute('data-full-width-responsive')).toBe('false');
 
     act(() => {
@@ -117,7 +128,7 @@ describe('GoogleAdsenseWidget', () => {
     });
   });
 
-  it('sets data-npa-mode when npaMode is true', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
@@ -126,8 +137,7 @@ describe('GoogleAdsenseWidget', () => {
       );
     });
 
-    const ins = div.querySelector('ins');
-    expect(ins?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
 
     act(() => {
       root.unmount();
@@ -169,15 +179,14 @@ describe('InArticleAd', () => {
     });
   });
 
-  it('applies npaMode correctly', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
       root.render(<InArticleAd client="ca-pub-123" slot="123456" npaMode />);
     });
 
-    const ins = div.querySelector('ins');
-    expect(ins?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
 
     act(() => {
       root.unmount();
@@ -247,7 +256,7 @@ describe('InFeedAd', () => {
     });
   });
 
-  it('applies npaMode correctly', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
@@ -261,8 +270,7 @@ describe('InFeedAd', () => {
       );
     });
 
-    const ins = div.querySelector('ins');
-    expect(ins?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
 
     act(() => {
       root.unmount();
@@ -320,15 +328,14 @@ describe('MultiplexAd', () => {
     });
   });
 
-  it('applies npaMode correctly', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
       root.render(<MultiplexAd client="ca-pub-123" slot="123456" npaMode />);
     });
 
-    const ins = div.querySelector('ins');
-    expect(ins?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
 
     act(() => {
       root.unmount();
@@ -394,15 +401,14 @@ describe('AnchorAd', () => {
     });
   });
 
-  it('applies npaMode correctly', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
       root.render(<AnchorAd client="ca-pub-123" slot="123456" npaMode />);
     });
 
-    const ins = div.querySelector('ins');
-    expect(ins?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
 
     act(() => {
       root.unmount();
@@ -500,7 +506,7 @@ describe('AutoAdsScript', () => {
     });
   });
 
-  it('applies npaMode correctly', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
@@ -508,7 +514,8 @@ describe('AutoAdsScript', () => {
     });
 
     const script = div.querySelector('script[id="google-adsense-auto"]');
-    expect(script?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
+    expect(script?.previousElementSibling).toBe(findNpaScript(div));
 
     act(() => {
       root.unmount();
@@ -611,7 +618,7 @@ describe('NextGoogleAdsenseScript', () => {
     });
   });
 
-  it('applies npaMode correctly', () => {
+  it('requests non-personalized ads when npaMode is true', () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
@@ -619,7 +626,8 @@ describe('NextGoogleAdsenseScript', () => {
     });
 
     const script = div.querySelector('script[id="google-adsense"]');
-    expect(script?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
+    expect(script?.previousElementSibling).toBe(findNpaScript(div));
 
     act(() => {
       root.unmount();
@@ -646,6 +654,7 @@ describe('GoogleAdsense', () => {
     const script = div.querySelector('script[id="google-adsense"]');
     const ins = div.querySelector('ins');
 
+    expect(findNpaScript(div)).toBeNull();
     expect(script).toBeTruthy();
     expect(ins).toBeTruthy();
     expect(ins?.getAttribute('data-ad-client')).toBe('ca-pub-123');
@@ -673,7 +682,8 @@ describe('GoogleAdsense', () => {
     const script = div.querySelector('script[id="google-adsense"]');
     const ins = div.querySelector('ins');
 
-    expect(script?.getAttribute('data-npa-mode')).toBe('1');
+    expectNpaRequested(div);
+    expect(script?.previousElementSibling).toBe(findNpaScript(div));
     expect(ins?.className).toContain('custom-class');
 
     act(() => {
