@@ -28,6 +28,7 @@
     "dev": "vite build --watch",
     "build": "vite build && cp dist/index.d.ts dist/index.d.cts",
     "test": "vitest run",
+    "test:dist": "node test/dist.mjs",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "lint": "biome check .",

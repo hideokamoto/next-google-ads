@@ -21,6 +21,11 @@ export default defineConfig({
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'next/script'],
+      output: {
+        // Node resolves an ESM import only with the extension, because the next
+        // package has no "exports". The Pages Router loads this file in Node.
+        paths: { 'next/script': 'next/script.js' },
+      },
     },
     sourcemap: true,
   },
