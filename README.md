@@ -61,9 +61,6 @@ export default function App({ Component, pageProps }) {
     <>
       <AutoAdsScript
         client="ca-pub-xxxxx"
-        config={{
-          enableAutoAds: true,
-        }}
       />
       <Component {...pageProps} />
     </>
@@ -72,8 +69,8 @@ export default function App({ Component, pageProps }) {
 ```
 
 > [!WARNING]
-> `adDensity`, `enableAdIntents` and `pageExclusions` currently have no effect. Set
-> the [ad load and ad intents](https://support.google.com/adsense/answer/9305577) and
+> The `config` prop has no effect: loading the script turns Auto ads on. Set the
+> [ad load and ad intents](https://support.google.com/adsense/answer/9305577) and
 > the [page exclusions](https://support.google.com/adsense/answer/9262311) in your
 > AdSense account.
 
@@ -87,7 +84,6 @@ export default function App({ Component, pageProps }) {
     <>
       <AutoAdsScript
         client="ca-pub-xxxxx"
-        config={{ enableAutoAds: true }}
         consentMode={{
           ad_storage: 'denied', // or 'granted'
           analytics_storage: 'denied',

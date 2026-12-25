@@ -478,28 +478,21 @@ describe('AutoAdsScript', () => {
     });
   });
 
-  it('pushes config to window.adsbygoogle when enableAutoAds is true', async () => {
-    const config = {
-      enableAutoAds: true,
-      adDensity: 'medium' as const,
-      enableAdIntents: true,
-    };
+  // The script turns Auto ads on by itself. AdSense rejects a second request with
+  // "Only one 'enable_page_level_ads' allowed per page".
+  it('does not ask for Auto ads a second time', async () => {
     const div = document.createElement('div');
     const root = createRoot(div);
     act(() => {
-      root.render(<AutoAdsScript client="ca-pub-123" config={config} />);
+      root.render(
+        <AutoAdsScript client="ca-pub-123" config={{ enableAutoAds: true }} />
+      );
     });
 
     // Wait for onLoad to be called
     await new Promise(resolve => setTimeout(resolve, 10));
 
-    expect(window.adsbygoogle).toHaveLength(1);
-    expect(window.adsbygoogle?.[0]).toEqual({
-      google_ad_client: 'ca-pub-123',
-      enable_page_level_ads: true,
-      ad_density: 'medium',
-      ad_intents: true,
-    });
+    expect(window.adsbygoogle).toHaveLength(0);
 
     act(() => {
       root.unmount();

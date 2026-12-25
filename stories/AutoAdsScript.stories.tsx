@@ -7,11 +7,11 @@ import { AutoAdsScript } from '../src';
  * The AdSense script for Auto ads, where AdSense picks the placements.
  *
  * Choose the formats, ad load and page exclusions in your AdSense account: the
- * `adDensity`, `enableAdIntents` and `pageExclusions` options have no effect.
+ * `config` prop has no effect.
  */
 const meta = {
   component: AutoAdsScript,
-  args: { client: 'ca-pub-0000000000000000', config: { enableAutoAds: true } },
+  args: { client: 'ca-pub-0000000000000000' },
 } satisfies Meta<typeof AutoAdsScript>;
 
 export default meta;

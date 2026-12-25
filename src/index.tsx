@@ -17,6 +17,7 @@ export type ConsentModeV2 = {
 
 // Auto Ads configuration (2024 feature)
 export type AutoAdsConfig = {
+  /** No effect. Loading the script turns Auto ads on. */
   enableAutoAds?: boolean;
   /** No effect. Set page exclusions in your AdSense account. */
   pageExclusions?: string[];
@@ -109,6 +110,7 @@ export type AnchorAdProps = {
 // Auto Ads Props (2024 major feature)
 export type AutoAdsProps = {
   client: string;
+  /** No effect. Choose the Auto ads settings in your AdSense account. */
   config?: AutoAdsConfig;
   consentMode?: ConsentModeV2;
   /**
@@ -267,7 +269,6 @@ export const AnchorAd: FC<AnchorAdProps> = ({
 // Auto Ads Script Component (2024 major feature)
 export const AutoAdsScript: FC<AutoAdsProps> = ({
   client,
-  config,
   consentMode,
   npaMode = false,
 }) => {
@@ -295,16 +296,6 @@ export const AutoAdsScript: FC<AutoAdsProps> = ({
         data-ad-client={client}
         crossOrigin="anonymous"
         strategy="afterInteractive"
-        onLoad={() => {
-          if (typeof window !== 'undefined' && config?.enableAutoAds) {
-            (window.adsbygoogle = window.adsbygoogle || []).push({
-              google_ad_client: client,
-              enable_page_level_ads: true,
-              ...(config.adDensity && { ad_density: config.adDensity }),
-              ...(config.enableAdIntents && { ad_intents: true }),
-            });
-          }
-        }}
       />
     </>
   );
