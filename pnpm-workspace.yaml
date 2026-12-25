@@ -1,3 +1,9 @@
 onlyBuiltDependencies:
   - esbuild
   - sharp
+# vite-plugin-dts brings in versions with known vulnerabilities. Remove these once
+# it no longer does (pnpm audit).
+overrides:
+  '@microsoft/api-extractor>semver': ^7.8.6
+  '@rushstack/node-core-library>semver': ^7.8.6
+  '@vue/language-core>minimatch': ^11.0.8
