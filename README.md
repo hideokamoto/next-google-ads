@@ -6,8 +6,6 @@ Load Google Adsense script and place the ad code with support for the latest 202
 
 - ✅ **Auto Ads** - AI-powered automatic ad placement (2024)
 - ✅ **Consent Mode v2** - GDPR compliance (required since March 2024)
-- ✅ **Ad Intents** - New intent-driven ad format (2024)
-- ✅ **Anchor Ads** - Collapsible mobile ads with position control (2024)
 - ✅ **In-Article Ads** - Modern content-integrated ads
 - ✅ **In-Feed Ads** - Ads for lists and feeds
 - ✅ **Multiplex Ads** - Related content ads
@@ -24,6 +22,13 @@ Because the library using `next/script` feature.
 ```bash
 npm install next-google-ads
 ```
+
+## Component catalog
+
+See every component, its props and the markup it renders in the
+[component catalog](https://hideokamoto.github.io/next-google-ads/). To run it
+locally, use `pnpm run catalog`. It is built with
+[Soroe](https://github.com/aozame-io/soroe) from the files in `stories/`.
 
 ## 📚 Usage Examples
 
@@ -58,8 +63,6 @@ export default function App({ Component, pageProps }) {
         client="ca-pub-xxxxx"
         config={{
           enableAutoAds: true,
-          adDensity: 'medium', // 'low' | 'medium' | 'high'
-          enableAdIntents: true, // Enable new Ad Intents format
         }}
       />
       <Component {...pageProps} />
@@ -67,6 +70,12 @@ export default function App({ Component, pageProps }) {
   )
 }
 ```
+
+> [!WARNING]
+> `adDensity`, `enableAdIntents` and `pageExclusions` currently have no effect. Set
+> the [ad load and ad intents](https://support.google.com/adsense/answer/9305577) and
+> the [page exclusions](https://support.google.com/adsense/answer/9262311) in your
+> AdSense account.
 
 ### 🔒 Consent Mode v2 (GDPR Compliance - Required since March 2024)
 
@@ -102,12 +111,15 @@ export const MobileAd = () => {
     <AnchorAd
       client="ca-pub-xxxxx"
       slot="99999999"
-      position="bottom" // 'top' | 'bottom' | 'both'
-      collapsible={true} // Users can collapse the ad
     />
   )
 }
 ```
+
+> [!WARNING]
+> AdSense does not document an ad unit for anchor ads, nor the attributes that
+> `position` and `collapsible` write. Anchor ads are part of Auto ads: set their
+> [position](https://support.google.com/adsense/answer/9305577) in your AdSense account.
 
 ### 📰 In-Article Ads (Modern Content Format)
 
@@ -183,7 +195,12 @@ export const RelatedContent = () => {
 
 ### 🔐 Non-Personalized Ads (Privacy-Focused)
 
-For privacy-conscious users or GDPR compliance.
+For privacy-conscious users or GDPR compliance. `npaMode` sets
+[`requestNonPersonalizedAds`](https://support.google.com/adsense/answer/9042142),
+which AdSense applies to the whole page, not to one ad unit. Set it on the
+component that loads the ad script (`GoogleAdsense`, `NextGoogleAdsenseScript` or
+`AutoAdsScript`) so that it takes effect before the first ad request. To check it,
+look for `npa=1` in the ad request in your browser's developer tools.
 
 ```tsx
 import GoogleAdsense from 'next-google-ads'
@@ -248,7 +265,7 @@ export const ManualAd = () => {
 
 - `GoogleAdsense` - Standard display ad (default export)
 - `AutoAdsScript` - Auto Ads with AI placement (2024)
-- `AnchorAd` - Mobile collapsible ads (2024)
+- `AnchorAd` - Anchor ad unit (not documented by AdSense, see above)
 - `InArticleAd` - Article content ads
 - `InFeedAd` - List/feed ads
 - `MultiplexAd` - Related content ads
@@ -272,12 +289,6 @@ AI-powered automatic ad placement that optimizes for revenue and user experience
 
 ### Consent Mode v2 (Required since March 2024)
 Enhanced privacy controls for GDPR compliance with new `ad_user_data` and `ad_personalization` signals.
-
-### Ad Intents (2024)
-New intent-driven ad format that places contextual ads within your content.
-
-### Anchor Ads (2024)
-Collapsible mobile ads with position control (top/bottom/both) for better user experience.
 
 ### Enhanced Ad Formats
 Support for In-Article, In-Feed, and Multiplex ads for better content integration.

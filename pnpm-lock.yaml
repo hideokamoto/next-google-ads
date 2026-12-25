@@ -11,6 +11,9 @@ importers:
       '@biomejs/biome':
         specifier: ^2.3.5
         version: 2.3.5
+      '@soroe/soroe':
+        specifier: 0.0.5
+        version: 0.0.5(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@types/react':
         specifier: ^19.0.0
         version: 19.2.5
@@ -983,6 +986,121 @@ packages:
   '@sindresorhus/merge-streams@2.3.0':
     resolution: {integrity: sha512-LtoMMhxAlorcGhmFYI+LhPgbPZCkgP6ra1YL604EeF6U98pLlQ3iWIGMdWSC+vWmPBWBNgmDBAhnAobLROJmwg==}
     engines: {node: '>=18'}
+
+  '@soroe/soroe@0.0.5':
+    resolution: {integrity: sha512-TcXZSP5ESJZMOVcvAvVPigs3vne+p6cv8K1rkCVFjdv5H3NHrAjvb0JH6ROgywWMLkdS2JXHLSqyQLjlnTy3Fg==}
+    engines: {bun: '>=1.5.0'}
+    hasBin: true
+    peerDependencies:
+      '@angular/common': '>=20'
+      '@angular/compiler': '>=20'
+      '@angular/core': '>=20'
+      '@angular/platform-browser': '>=20'
+      '@astrojs/compiler': '>=4'
+      '@oven/bun-darwin-aarch64': '>=1.5.0'
+      '@oven/bun-darwin-x64': '>=1.5.0'
+      '@oven/bun-darwin-x64-baseline': '>=1.5.0'
+      '@oven/bun-freebsd-aarch64': '>=1.5.0'
+      '@oven/bun-freebsd-x64': '>=1.5.0'
+      '@oven/bun-linux-aarch64': '>=1.5.0'
+      '@oven/bun-linux-aarch64-android': '>=1.5.0'
+      '@oven/bun-linux-aarch64-musl': '>=1.5.0'
+      '@oven/bun-linux-x64': '>=1.5.0'
+      '@oven/bun-linux-x64-android': '>=1.5.0'
+      '@oven/bun-linux-x64-baseline': '>=1.5.0'
+      '@oven/bun-linux-x64-musl': '>=1.5.0'
+      '@oven/bun-linux-x64-musl-baseline': '>=1.5.0'
+      '@oven/bun-windows-aarch64': '>=1.5.0'
+      '@oven/bun-windows-x64': '>=1.5.0'
+      '@oven/bun-windows-x64-baseline': '>=1.5.0'
+      '@tanstack/react-router': '>=1.168.10'
+      '@tanstack/react-start': '>=1.167.16'
+      '@vue/compiler-sfc': '>=3.4'
+      astro: '>=7'
+      hono: '>=4.7'
+      i18next: '>=27.0.1'
+      lit: '>=3'
+      msw: '>=2.8'
+      preact: '>=10'
+      react: '>=18'
+      react-dom: '>=18'
+      react-i18next: '>=18'
+      react-router: '>=7.0.2'
+      svelte: '>=5'
+      vue: '>=3.4'
+    peerDependenciesMeta:
+      '@angular/common':
+        optional: true
+      '@angular/compiler':
+        optional: true
+      '@angular/core':
+        optional: true
+      '@angular/platform-browser':
+        optional: true
+      '@astrojs/compiler':
+        optional: true
+      '@oven/bun-darwin-aarch64':
+        optional: true
+      '@oven/bun-darwin-x64':
+        optional: true
+      '@oven/bun-darwin-x64-baseline':
+        optional: true
+      '@oven/bun-freebsd-aarch64':
+        optional: true
+      '@oven/bun-freebsd-x64':
+        optional: true
+      '@oven/bun-linux-aarch64':
+        optional: true
+      '@oven/bun-linux-aarch64-android':
+        optional: true
+      '@oven/bun-linux-aarch64-musl':
+        optional: true
+      '@oven/bun-linux-x64':
+        optional: true
+      '@oven/bun-linux-x64-android':
+        optional: true
+      '@oven/bun-linux-x64-baseline':
+        optional: true
+      '@oven/bun-linux-x64-musl':
+        optional: true
+      '@oven/bun-linux-x64-musl-baseline':
+        optional: true
+      '@oven/bun-windows-aarch64':
+        optional: true
+      '@oven/bun-windows-x64':
+        optional: true
+      '@oven/bun-windows-x64-baseline':
+        optional: true
+      '@tanstack/react-router':
+        optional: true
+      '@tanstack/react-start':
+        optional: true
+      '@vue/compiler-sfc':
+        optional: true
+      astro:
+        optional: true
+      hono:
+        optional: true
+      i18next:
+        optional: true
+      lit:
+        optional: true
+      msw:
+        optional: true
+      preact:
+        optional: true
+      react:
+        optional: true
+      react-dom:
+        optional: true
+      react-i18next:
+        optional: true
+      react-router:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
 
   '@standard-schema/spec@1.0.0':
     resolution: {integrity: sha512-m2bOd0f2RT9k8QJx1JN85cZYyH1RqFBdlwtkSlf4tBDYLCiiZnv1fIIwacK6cqwXavOydf0NPToMQgpKq+dVlA==}
@@ -3496,6 +3614,11 @@ snapshots:
       - zenObservable
 
   '@sindresorhus/merge-streams@2.3.0': {}
+
+  '@soroe/soroe@0.0.5(react-dom@19.2.0(react@19.2.0))(react@19.2.0)':
+    optionalDependencies:
+      react: 19.2.0
+      react-dom: 19.2.0(react@19.2.0)
 
   '@standard-schema/spec@1.0.0': {}
 
